@@ -1,0 +1,21 @@
+[project]
+name = "cosmoss"
+version = "1.0.0"
+description = "Local-first transcription and speaker diarization for Mac"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.116,<1",
+  "httpx>=0.28,<1",
+  "markdown-it-py>=4,<5",
+  "python-multipart>=0.0.20,<1",
+  "uvicorn>=0.35,<1",
+]
+
+[project.urls]
+"Repository" = "https://github.com/UbiClaw/cosmoss"
+"Based on" = "https://github.com/ginjae/mac-moss"
+"Original project" = "https://github.com/JoNebula/moss-note"
+"Base fork" = "https://github.com/jiseungjeong/moss-note"

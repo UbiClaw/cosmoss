@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfcf9" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#303033" />
+    <title>cosMOSS</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css?v=desktop-appearance-4" />
+  </head>
+  <body>
+    <header class="app-topbar">        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </span>
+          <span>cos<b>MOSS</b></span>
+        </div>
+
+<div class="workflow-trail"><span>음성에서 기록으로</span><i>→</i><span>기록에서 정리로</span></div>
+      <div class="topbar-actions">
+        <details class="save-folder">
+          <summary class="topbar-control save-location-button" id="save-location" aria-label="기본 저장 폴더">
+          <svg class="save-location-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/></svg>
+          <strong>기본 저장 폴더</strong><span id="save-location-name">Downloads</span>
+          <svg class="save-location-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </summary>
+          <div class="save-folder-panel">
+            <strong>기본 저장 폴더</strong>
+            <p id="save-location-path">Downloads</p>
+            <div class="save-folder-actions">
+              <button type="button" class="topbar-control" id="change-save-location">변경…</button>
+              <button type="button" class="topbar-control" id="reveal-save-location">Finder에서 보기</button>
+            </div>
+          </div>
+        </details>
+        <button class="topbar-control hidden" id="check-app-update" type="button">업데이트 확인…</button>
+      </div>
+    </header>
+    <div class="app-shell workflow-shell">
+      <aside class="sidebar workflow-device-column" id="stage-device">
+      <section class="device-panel workflow-device" id="welcome" aria-labelledby="device-panel-title">
+        <div class="device-panel-head">
+          <p class="eyebrow">STEP 01 · TRANSCRIBE</p>
+          <div class="device-title-row">
+            <h2 id="device-panel-title">처리 장치 <span id="device-count">0</span></h2>
+            <button class="device-refresh-button" id="refresh-devices" type="button" aria-label="장치 상태 새로고침" title="장치 상태 새로고침"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" /></svg></button>
+          </div>
+        </div>
+        <p class="device-panel-summary hidden" id="device-panel-summary" role="status"></p>
+        <div class="device-panel-scroll" id="device-panel-scroll" tabindex="0" aria-label="처리 장치 목록">
+          <div class="registered-devices" id="registered-devices"></div>
+        </div>
+      </section>
+
+        <div class="sidebar-settings">
+          <button class="panel-footer-button connect-device-button" id="manage-devices" type="button" aria-haspopup="dialog" aria-controls="device-dialog">
+            <span class="connect-device-icon" aria-hidden="true">＋</span>
+            <span>새로운 장치 연결</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+          </button>
+        </div>
+      </aside>
+      <div class="stage-divider" role="separator" aria-label="1단계와 2단계 구분" aria-orientation="vertical"></div>
+      <main class="main review-panel" id="stage-review" aria-labelledby="review-title">
+        <header class="stage-heading"><div><p class="eyebrow">STEP 02 · REVIEW</p><h2 id="review-title">노트 정리</h2></div><p class="stage-path-note" id="review-path-note">기본 경로에 있는 txt, srt, vtt 파일을 불러옵니다.</p></header>
+        <section class="note-library" aria-label="내 노트">
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" /></svg>
+          <input id="note-search" type="search" placeholder="노트 검색" aria-label="노트 검색" />
+        </label>
+
+        <div class="side-label"><span>내 노트 <span id="note-count">0</span></span><button type="button" class="library-trash-button" id="open-trash" aria-haspopup="dialog" aria-controls="trash-dialog">최근 삭제</button></div>
+        <p class="note-selection-hint" id="note-selection-hint">노트를 선택하면 3단계에서 요약할 수 있어요.</p>
+        <div class="note-list" id="note-list"></div>
+        <p class="text-library-status hidden" id="text-library-status" role="status"></p>
+
+        </section>
+        <section class="background-jobs hidden" id="background-jobs" aria-labelledby="background-jobs-title">
+          <header class="background-jobs-head"><div><h3 id="background-jobs-title">백그라운드 전사</h3><span id="background-jobs-count"></span></div><p>완료되면 위 노트 목록에 추가됩니다.</p></header>
+          <div class="background-job-list" id="background-job-list" tabindex="0" aria-label="전사 작업 목록"></div>
+          <p class="sr-only" id="background-job-announcement" role="status" aria-live="polite"></p>
+        </section>
+      </main>
+      <div class="stage-divider" role="separator" aria-label="2단계와 3단계 구분" aria-orientation="vertical"></div>
+      <aside class="summary-panel" id="stage-summary" aria-labelledby="summary-title">
+        <header class="stage-heading"><div><p class="eyebrow">STEP 03 · SUMMARIZE</p><h2 id="summary-title">AI 요약</h2></div><span class="stage-sparkle" aria-hidden="true">✳</span><p class="stage-path-note" id="summary-path-note">보정 전사문을 포함한 요약 Markdown을 저장합니다.</p></header>
+        <div class="summary-scroll">
+          <label class="field"><span>함께 정리할 AI</span><select id="summary-provider" aria-describedby="summary-provider-status"><option value="codex">Codex</option><option value="claude">Claude</option></select></label>
+          <p class="summary-provider-status" id="summary-provider-status" role="status">CLI 연결을 확인하고 있습니다…</p>
+          <div class="summary-model-controls">
+            <div class="field">
+              <span class="summary-model-heading">
+                <label for="summary-model">모델</label>
+                <button class="summary-model-refresh" id="refresh-summary-providers" type="button" aria-label="AI 요약 모델 목록 새로고침" title="모델 목록 새로고침">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" /></svg>
+                </button>
+              </span>
+              <select id="summary-model" aria-label="AI 요약 모델" aria-describedby="summary-model-status" disabled><option value="">모델 확인 중…</option></select>
+            </div>
+            <label class="field"><span>추론 강도</span><select id="summary-effort" disabled><option value="">확인 중…</option></select></label>
+          </div>
+          <p class="summary-model-status hidden" id="summary-model-status" role="status" aria-live="polite"></p>
+          <button class="summary-cli-update hidden" id="update-summary-cli" type="button">CLI 업데이트</button>
+          <div class="field">
+            <span id="summary-presets-label">프롬프트</span>
+            <div class="summary-presets" id="summary-presets" role="group" aria-labelledby="summary-presets-label">
+              <div class="summary-preset">
+                <button class="summary-preset-select" type="button" data-summary-preset="basic" aria-pressed="true">기본</button>
+                <button class="summary-preset-edit" type="button" data-edit-summary-preset="basic" aria-label="기본 프롬프트 수정" title="기본 프롬프트 수정" aria-haspopup="dialog" aria-controls="default-summary-prompt-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15z" /></svg></button>
+              </div>
+              <div class="summary-preset">
+                <button class="summary-preset-select" type="button" data-summary-preset="class" aria-pressed="false">수업</button>
+                <button class="summary-preset-edit" type="button" data-edit-summary-preset="class" aria-label="수업 프롬프트 수정" title="수업 프롬프트 수정" aria-haspopup="dialog" aria-controls="default-summary-prompt-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15z" /></svg></button>
+              </div>
+              <div class="summary-preset">
+                <button class="summary-preset-select" type="button" data-summary-preset="meeting" aria-pressed="false">미팅</button>
+                <button class="summary-preset-edit" type="button" data-edit-summary-preset="meeting" aria-label="미팅 프롬프트 수정" title="미팅 프롬프트 수정" aria-haspopup="dialog" aria-controls="default-summary-prompt-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13.5 6.5 4 4M4 20l4.5-1L20 7.5a2.8 2.8 0 0 0-4-4L4.5 15z" /></svg></button>
+              </div>
+            </div>
+          </div>
+          <label class="field summary-prompt-field"><span><span id="summary-prompt-label">추가 요청</span> <small id="summary-prompt-optional">선택</small></span><textarea id="summary-prompt" rows="6" maxlength="20000" placeholder="추가로 요청할 내용을 적어 주세요.&#10;예: ○○ 논문의 용어가 자주 나옵니다. S03에는 우영과 성운의 발언이 섞여 있으니, 문맥상 구분할 수 있는 발언은 각각의 이름으로 표시해 주세요."></textarea></label>
+          <p class="summary-prompt-note">선택한 프롬프트 뒤에 이어서 전달됩니다.</p>
+          <div class="summary-actions">
+            <button class="ghost-button summary-copy-prompt" id="copy-summary-prompt" type="button" title="선택한 프롬프트와 추가 요청을 복사합니다. 전사 파일은 별도로 첨부해 주세요." disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg><span>프롬프트 복사하기</span></button>
+            <button class="primary-action summary-run" id="run-summary" type="button" disabled><span class="action-label">CLI 확인 중…</span><span aria-hidden="true">→</span></button>
+          </div>
+          <button class="ghost-button summary-cancel hidden" id="cancel-summary" type="button">보정·요약 취소</button>
+          <div class="summary-status hidden" id="summary-status" role="status" aria-live="polite"></div>
+          <div class="summary-result-wrap hidden" id="summary-result-wrap">
+            <div class="summary-result-head"><span id="summary-result-label">보정·요약 결과</span></div>
+            <div class="summary-saved-file hidden" id="summary-summary-file">
+              <span id="summary-summary-name"></span>
+              <div class="summary-file-actions">
+                <button class="summary-file-action" id="preview-summary" type="button" aria-label="앱에서 미리보기" title="앱에서 미리보기" aria-haspopup="dialog" aria-controls="summary-preview-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="summary-file-action" id="reveal-summary" type="button" aria-label="Finder에서 보기" title="Finder에서 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-8Z"/><path d="M14 3h7v7M21 3l-8 8"/></svg></button>
+              </div>
+            </div>
+            <div class="summary-saved-file hidden" id="summary-corrected-file">
+              <span id="summary-corrected-name"></span>
+              <div class="summary-file-actions">
+                <button class="summary-file-action" id="preview-corrected" type="button" aria-label="앱에서 미리보기" title="앱에서 미리보기" aria-haspopup="dialog" aria-controls="summary-preview-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button class="summary-file-action" id="reveal-corrected" type="button" aria-label="Finder에서 보기" title="Finder에서 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-8Z"/><path d="M14 3h7v7M21 3l-8 8"/></svg></button>
+              </div>
+            </div>
+            <p class="summary-stale hidden" id="summary-stale">노트가 수정되었습니다. 최신 파일로 다시 보정·요약해 주세요.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <dialog class="summary-cli-dialog" id="summary-cli-dialog" aria-labelledby="summary-cli-title">
+      <div class="dialog-head"><div><p class="eyebrow">AI 요약 연결</p><h2 id="summary-cli-title" tabindex="-1">CLI 연결</h2></div><button class="dialog-close" id="close-summary-cli" type="button" aria-label="CLI 연결 안내 닫기">×</button></div>
+      <p class="summary-cli-description">터미널에서 설치·로그인을 마친 뒤 연결을 확인해 주세요.<br>이 Mac에 로그인된 CLI 계정으로 요약합니다.</p>
+      <div class="cli-setup hidden" id="cli-setup"><p id="cli-setup-copy"></p><code id="cli-setup-command"></code><a id="cli-docs" href="https://developers.openai.com/codex/cli/" target="_blank" rel="noopener noreferrer">설정 방법 보기 ↗</a></div>
+      <p class="summary-cli-status" id="summary-cli-status" role="status"></p>
+      <div class="summary-cli-actions"><button class="ghost-button" id="copy-summary-cli-command" type="button">명령어 복사</button><button class="primary-action" id="check-summary-cli" type="button">연결 확인</button></div>
+    </dialog>
+    <dialog class="summary-preview-dialog" id="summary-preview-dialog" aria-labelledby="summary-preview-title">
+      <div class="dialog-head"><div><p class="eyebrow">결과 미리보기</p><h2 id="summary-preview-title" tabindex="-1">보정·요약.md</h2></div><button class="dialog-close" id="close-summary-preview" type="button" aria-label="미리보기 닫기">×</button></div>
+      <p class="summary-preview-status hidden" id="summary-preview-status" role="status"></p>
+      <article class="summary-preview-content" id="summary-preview-content" aria-label="결과 문서"></article>
+    </dialog>
+    <dialog class="summary-prompt-dialog" id="default-summary-prompt-dialog" aria-labelledby="default-summary-prompt-title">
+      <div class="dialog-head"><h2 id="default-summary-prompt-title" tabindex="-1">프롬프트</h2><button class="dialog-close" id="close-default-summary-prompt" type="button" aria-label="프롬프트 편집 닫기">×</button></div>
+      <div class="summary-default-body">
+        <p class="summary-default-description" id="default-summary-prompt-description">저장하면 이 프리셋을 선택한 다음 요약부터 적용됩니다. 추가 요청은 프롬프트 뒤에 이어집니다.</p>
+        <label class="summary-default-editor"><span class="sr-only">프롬프트 내용</span><textarea id="default-summary-prompt-content" rows="12" maxlength="20000" spellcheck="false" aria-describedby="default-summary-prompt-description" disabled></textarea></label>
+      </div>
+      <p class="summary-prompt-save-status" id="default-summary-prompt-status" role="status"></p>
+      <div class="summary-prompt-actions"><button class="inline-link" id="reset-default-summary-prompt" type="button">추천으로 되돌리기</button><button class="ghost-button" id="cancel-default-summary-prompt" type="button">취소</button><button class="primary-action" id="save-default-summary-prompt" type="button">저장</button></div>
+    </dialog>
+    <dialog class="trash-dialog" id="trash-dialog" aria-labelledby="trash-title">
+      <div class="dialog-head"><div><p class="eyebrow">RECENTLY DELETED</p><h2 id="trash-title" tabindex="-1">최근 삭제</h2></div><button class="dialog-close" id="close-trash" type="button" aria-label="최근 삭제 닫기">×</button></div>
+      <p class="trash-description">앱 휴지통에서 지금 복구할 수 있는 항목을 표시합니다. 삭제한 항목은 7일간 보관됩니다.</p>
+      <p id="trash-status" class="trash-status" role="status"></p>
+      <div class="trash-list" id="trash-list"></div>
+    </dialog>
+    <dialog class="note-dialog review-panel" id="note-dialog" aria-label="노트 보기" tabindex="-1">
+        <section class="workspace hidden" id="workspace">
+          <header class="workspace-header">
+            <div>
+              <input class="note-title" id="note-title" maxlength="200" aria-label="파일명" spellcheck="false" />
+              <div class="note-meta" id="note-meta"></div>
+            </div>
+            <div class="header-actions">
+              <button class="icon-button danger" id="delete-note" aria-label="노트 삭제" title="노트 삭제">
+                <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5" /></svg>
+              </button>
+              <button class="note-window-close" id="close-note" type="button" aria-label="노트 창 닫기" title="닫기 · Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+          </header>
+
+          <div class="note-file-actions"><button class="ghost-button" id="edit-speakers" type="button"><span aria-hidden="true">◎</span> 화자·발화 편집</button><button class="ghost-button" id="reveal-txt" type="button">Finder에서 보기 ↗</button><button class="ghost-button hidden" id="retry-result-save" type="button">파일 저장 다시 시도</button></div>
+          <p class="text-file-location" id="text-file-location"></p>
+          <p class="note-close-error hidden" id="note-close-error" role="alert"></p>
+          <div class="processing-card hidden" id="processing-card" role="status" aria-live="polite">
+            <div class="processing-heading">
+              <div class="processing-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="processing-copy"><b id="processing-title">음성을 전사하고 있어요</b><p id="processing-copy">모델이 녹음을 읽고 전사문을 생성합니다.</p></div>
+            </div>
+            <div class="processing-progress" id="processing-progress">
+              <div class="progress-summary"><span id="progress-stage">예상 진행률</span><strong id="progress-percent">준비 중</strong></div>
+              <div class="progress-track" id="progress-track" role="progressbar" aria-label="모델 전사 예상 진행률" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill"></div></div>
+              <div class="progress-stats"><span id="progress-estimate"></span><span class="hidden" id="progress-elapsed"></span></div>
+              <p class="progress-detail" id="progress-detail">예상 소요 시간 기준으로 표시하며, 모델 응답이 끝나면 100%가 됩니다.</p>
+            </div>
+            <div class="processing-actions">
+              <button class="ghost-button danger hidden" id="cancel-transcription" type="button">전사 취소</button>
+              <button class="ghost-button restart-button hidden" id="restart-transcription" type="button">전사 다시 시작</button>
+            </div>
+          </div>
+
+          <div class="editor hidden" id="editor">
+            <div class="text-document-editor hidden" id="text-document-editor">
+              <div class="text-document-toolbar"><span id="text-document-format">TXT</span><span class="save-state" id="text-document-save-state" role="status">저장됨</span><button class="retry-save hidden" id="retry-text-save" type="button">저장 재시도</button></div>
+              <textarea id="text-document-body" aria-label="전사 파일 내용 편집" spellcheck="false"></textarea>
+            </div>
+            <div class="player-card">
+              <audio id="media-player" controls preload="metadata"></audio>
+              <div class="player-info">
+                <span class="file-pill" id="file-pill"></span>
+                <span id="duration-label"></span>
+                <span class="hidden" id="transcription-time"></span>
+              </div>
+            </div>
+
+            <div class="editor-toolbar">
+              <label class="transcript-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35m2.35-5.15a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" /></svg>
+                <input id="transcript-search" type="search" placeholder="내용 또는 화자 검색" aria-label="내용 또는 화자 검색" />
+              </label>
+              <span id="segment-count"></span>
+              <span class="save-state" id="save-state" role="status">저장됨</span>
+              <button class="retry-save hidden" id="retry-save">저장 재시도</button>
+            </div>
+
+            <div class="chunk-notice hidden" id="chunk-notice"></div>
+            <div class="speech-result hidden" id="speech-result" role="status"></div>
+            <details id="auxiliary-transcript" class="speech-comparison hidden"><summary>Qwen 보조 대본 비교</summary><p>본문은 MOSS 결과이며, Qwen 비교용 대본도 다운로드 폴더에 TXT로 함께 저장됩니다. 비교용 대본에는 단어별 시간과 화자 정보가 없습니다.</p><a id="download-auxiliary-transcript" class="inline-link" download>Qwen 보조 대본 TXT</a><pre id="auxiliary-transcript-text" style="white-space:pre-wrap;max-height:40vh;overflow:auto"></pre></details>
+            <div class="speaker-panel" id="speaker-panel"></div>
+            <div class="segments" id="segments"></div>
+            <p class="transcript-empty hidden" id="transcript-empty" role="status"></p>
+          </div>
+        </section>
+    </dialog>
+
+
+    <dialog class="speaker-dialog" id="speaker-dialog" aria-labelledby="speaker-dialog-title">
+      <div class="dialog-head"><div><h2 id="speaker-dialog-title">화자·발화 편집</h2></div><button class="dialog-close" id="close-speakers" type="button" aria-label="화자·발화 편집 닫기">×</button></div>
+      <div class="speaker-dialog-tools"><p class="speaker-dialog-help">한 번 클릭하면 발화를 선택하고, 더블클릭하면 내용을 수정합니다. 화자 이름도 더블클릭하면 수정할 수 있습니다.</p></div>
+      <div class="speaker-dialog-body"><aside class="speaker-picker"><div id="speaker-choices" aria-label="화자 선택" aria-describedby="speaker-merge-help"></div><p class="speaker-merge-help" id="speaker-merge-help">드래그로 화자를 병합할 수 있습니다.</p><button class="delete-speaker-utterances" id="delete-speaker-utterances" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg>선택 화자 발화 전체 삭제</button></aside><div class="speaker-preview" id="speaker-preview" tabindex="0" aria-label="화자별 발화 확인" aria-describedby="speaker-navigation-help" aria-keyshortcuts="ArrowUp ArrowDown Space"></div></div>
+      <audio id="speaker-preview-player" preload="none" hidden></audio>
+      <p class="speaker-save-error hidden" id="speaker-save-error" role="alert"></p>
+      <div class="speaker-dialog-footer"><span><span id="speaker-navigation-help" role="status" aria-live="polite">↑·↓로 선택한 화자의 발화 이동</span><br>저장하면 노트와 파일에 반영됩니다.</span><button class="ghost-button" id="cancel-speakers" type="button">취소</button><button class="primary-action" id="save-speakers" type="button">저장</button></div>
+    </dialog>
+
+    <dialog class="confirmation-dialog" id="speaker-delete-dialog" role="alertdialog" aria-labelledby="speaker-delete-question" aria-describedby="speaker-delete-detail">
+      <h2 id="speaker-delete-question"></h2>
+      <p id="speaker-delete-detail">편집창에서 ‘저장’을 누르면 전사 파일에 반영됩니다.</p>
+      <div class="confirmation-dialog-actions"><button class="ghost-button" id="cancel-delete-utterances" type="button">취소</button><button class="confirm-danger" id="confirm-delete-utterances" type="button">발화 전체 삭제</button></div>
+    </dialog>
+
+    <dialog class="confirmation-dialog speaker-merge-dialog" id="speaker-merge-dialog" aria-labelledby="speaker-merge-title" aria-describedby="speaker-merge-question speaker-merge-detail">
+      <button class="dialog-close" id="close-speaker-merge" type="button" aria-label="화자 병합 확인 닫기">×</button>
+      <h2 id="speaker-merge-title" tabindex="-1">화자 병합</h2>
+      <p id="speaker-merge-question"></p>
+      <p class="speaker-merge-detail" id="speaker-merge-detail"></p>
+      <div class="confirmation-dialog-actions"><button class="ghost-button" id="cancel-speaker-merge" type="button">취소</button><button class="primary-action" id="confirm-speaker-merge" type="button">병합</button></div>
+    </dialog>
+
+    <dialog id="upload-dialog" aria-labelledby="upload-title">
+      <form id="upload-form">
+        <div class="dialog-head">
+          <div><p class="eyebrow">새로운 음성 기록</p><h2 id="upload-title">노트 만들기</h2></div>
+          <button type="button" class="dialog-close" id="close-upload" aria-label="업로드 창 닫기">×</button>
+        </div>
+        <div class="upload-layout">
+          <div class="upload-compute hidden" id="upload-compute">
+          <section class="execution-gpu hidden" id="execution-gpu" aria-labelledby="execution-gpu-title">
+            <div class="execution-gpu-head"><span id="execution-gpu-title">GPU 번호 선택</span><span class="execution-gpu-meta" id="execution-gpu-meta"></span></div>
+            <div class="gpu-probe-result" id="gpu-probe-result" role="status" aria-live="polite"></div>
+            <small class="field-help">현재 상태를 보고 GPU 하나를 선택하세요. 전사가 끝나면 GPU 메모리를 해제합니다.</small>
+          </section>
+          </div>
+          <div class="upload-details">
+            <div class="upload-sources">
+              <label class="drop-zone" id="drop-zone">
+                <input id="audio-file" name="file" type="file" multiple accept="audio/*,video/*" aria-labelledby="drop-title" aria-describedby="drop-copy upload-limit" required />
+                <span class="upload-icon" aria-hidden="true">↥</span>
+                <b id="drop-title">파일 선택 또는 드래그</b>
+                <small id="drop-copy">MP3, WAV, M4A, MP4 등</small>
+              </label>
+              <button class="voice-memo-source" id="choose-voice-memo" type="button" aria-describedby="voice-memo-copy">
+                <span class="voice-memo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-16v20m4-16v12m4-8v4"/></svg></span>
+                <b>음성 메모에서 선택</b>
+                <small id="voice-memo-copy">녹음을 골라 가져오기</small>
+              </button>
+            </div>
+            <p class="upload-limit" id="upload-limit">결과는 다운로드 폴더에 저장 · 임시 녹음은 작업 후 삭제</p>
+            <section class="upload-batch hidden" id="upload-batch" aria-label="선택한 녹음">
+              <div class="upload-batch-heading"><strong id="upload-batch-count"></strong><label class="upload-join-option"><input id="join-recordings" type="checkbox">하나로 이어붙여 전사</label></div>
+              <div class="upload-batch-list" id="upload-batch-list"></div>
+              <p id="upload-batch-help">선택한 파일 중 가장 긴 녹음을 기준으로 예상값을 표시합니다.</p>
+              <p class="sr-only" id="upload-order-status" role="status" aria-live="polite"></p>
+            </section>
+            <div class="upload-preparation hidden" id="upload-preparation" role="status" aria-live="polite">
+              <strong id="upload-duration">음성 길이 확인 중…</strong>
+              <span id="upload-preparation-status">파일 업로드 중…</span>
+              <button type="button" class="hidden" id="retry-preparation">다시 시도</button>
+            </div>
+            <div class="field-row upload-note-fields">
+              <label class="field"><span>노트 제목 <small>선택</small></span><input name="title" placeholder="파일명으로 자동 생성" maxlength="200" /></label>
+              <label class="field"><span>저장 형식</span><select id="output-format" name="output_format"><option value="txt">TXT · 텍스트</option><option value="srt">SRT · 자막</option><option value="vtt">VTT · 웹 자막</option></select></label>
+            </div>
+            <div id="upload-processing-home"><div class="upload-processing" id="upload-processing">
+            <section id="speech-options" class="speech-options hidden" aria-label="전사 방식">
+              <label class="field speech-model-field"><span>전사 모델 <small>이번 전사에만 적용</small></span><select id="speech-pipeline" name="speech_pipeline" aria-describedby="speech-description"><option value="moss-sglang" data-badge="추천">MOSS 0.9B · SGLang Omni</option><option value="qwen-transformers" data-badge="빠른 전사">Qwen3-ASR 1.7B · Transformers</option><option value="moss-qwen-sequential" data-badge="보조 대본 비교">MOSS 0.9B + Qwen3-ASR 1.7B</option></select></label>
+              <label class="field speech-model-field hidden"><span>전사 모델 <small>이번 전사에만 적용</small></span><select id="upload-local-model" name="local_model_key" aria-describedby="speech-description local-model-caution"></select></label>
+              <p id="speech-description" class="speech-description"></p>
+              <p id="speech-length-notice" class="speech-description hidden" role="status">긴 녹음은 출력 한도에 닿을 수 있습니다. 끊기면 남은 음성을 자동으로 전사해 이어붙이며, 추가 처리로 예상보다 오래 걸릴 수 있습니다.</p>
+              <p id="local-model-caution" class="speech-description model-risk-copy hidden" role="note"></p>
+              <div id="upload-model-setup" class="speech-setup hidden" role="status"><span id="upload-model-status"></span><button type="button" class="inline-link" id="prepare-upload-model">모델 다운로드</button></div>
+              <div id="upload-model-auth" class="speech-auth hidden"><p id="upload-model-auth-help"></p><a id="upload-model-auth-link" class="hidden" target="_blank" rel="noopener noreferrer">Hugging Face 모델 페이지 ↗</a></div>
+              <div class="speech-batch-controls" id="speech-batch-controls">
+                <label class="field"><span>동시 청크 수</span><select id="speech-batch" name="speech_batch"><option value="0">자동 · VRAM 70% 이내</option><option value="1">1개</option><option value="4">4개</option><option value="8">8개</option><option value="16">16개</option><option value="24">24개</option></select></label>
+                <small id="speech-batch-plan" class="speech-batch-plan">파일과 GPU를 선택해 주세요.</small>
+              </div>
+            </section>
+            <div class="field-row upload-chunk-row">
+              <div class="field"><label class="upload-chunk-label" for="upload-chunk-count">청크 분할 개수 <small>개</small></label><div class="upload-chunk-stepper"><input id="upload-chunk-count" name="chunk_count" type="number" min="1" max="1000" step="1" placeholder="파일 선택 후 계산" required aria-describedby="upload-chunk-default" /><div class="upload-chunk-buttons"><button id="increase-upload-chunks" type="button" aria-label="청크 분할 개수 늘리기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg></button><button id="decrease-upload-chunks" type="button" aria-label="청크 분할 개수 줄이기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button></div></div></div>
+              <div class="field"><span id="upload-chunk-time-label">청크당 시간</span><output id="upload-chunk-preview" for="upload-chunk-count" aria-labelledby="upload-chunk-time-label" role="status" aria-live="polite">—</output></div>
+            </div>
+            <div class="upload-chunk-info">
+              <div><small id="upload-chunk-default">모든 구간을 같은 길이로 나눕니다.</small></div>
+            </div>
+            <div class="upload-estimates hidden" id="upload-estimates" aria-live="polite"><div class="upload-estimate-values"><span>예상 Peak Memory <strong id="upload-estimate-memory">—</strong></span><span>예상 전사 시간 <strong id="upload-estimate-time">—</strong></span></div><small id="upload-estimate-note"></small><p class="hidden" id="upload-memory-warning" role="status"></p></div>
+            </div></div>
+            <div class="field-row">
+              <label class="field"><span>주 언어</span><select name="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option><option value="">자동 감지</option></select></label>
+              <label class="field"><span>중요 단어 <small>선택</small></span><input name="hotwords" placeholder="예: RAG, KV Cache, VLA" aria-describedby="hotwords-help" /><small class="field-help" id="hotwords-help">헷갈리기 쉬운 이름·전문용어의 표기 힌트입니다. 쉼표(,)로 구분해 주세요.</small></label>
+            </div>
+          </div>
+          <button class="submit-upload" type="submit" disabled>전사 시작하기 <span>→</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="confirmation-dialog gpu-warning-dialog" id="gpu-warning-dialog" role="alertdialog" aria-modal="true" aria-labelledby="gpu-warning-title" aria-describedby="gpu-warning-description gpu-warning-risk">
+      <button class="dialog-close" id="close-gpu-warning" type="button" aria-label="GPU 사용 경고 닫기">×</button>
+      <div class="confirmation-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3v1"/></svg></div>
+      <h2 id="gpu-warning-title">사용 중인 GPU입니다</h2>
+      <p id="gpu-warning-description"></p>
+      <div class="gpu-warning-processes" id="gpu-warning-processes"></div>
+      <p id="gpu-warning-risk">기존 작업과 GPU를 함께 사용하므로 메모리 부족이나 처리 지연이 발생할 수 있습니다. 기존 프로세스를 종료하지 않습니다. 그래도 사용하시겠습니까?</p>
+      <div class="confirmation-dialog-actions"><button class="ghost-button" id="cancel-gpu-warning" type="button">취소</button><button class="confirm-danger" id="confirm-gpu-warning" type="button">그래도 사용</button></div>
+    </dialog>
+
+    <dialog class="confirmation-dialog moss-split-dialog" id="moss-split-dialog" aria-labelledby="moss-split-title" aria-describedby="moss-split-description">
+      <button class="dialog-close" id="close-moss-split" type="button" aria-label="녹음 분할 확인 닫기">×</button>
+      <h2 id="moss-split-title">녹음을 나누어 전사할까요?</h2>
+      <p id="moss-split-description">MOSS는 한 번에 최대 90분을 처리합니다. 선택한 GPU의 메모리에 맞춰 필요한 최소 개수로 같은 길이의 구간을 나누겠습니다.</p>
+      <ul id="moss-split-plans" class="moss-split-plans"></ul>
+      <p>구간을 순서대로 전사한 뒤 시간과 화자를 맞춰 결과 하나로 저장합니다.</p>
+      <div class="confirmation-dialog-actions"><button class="ghost-button" id="cancel-moss-split" type="button">취소</button><button class="primary-action" id="confirm-moss-split" type="button">확인하고 전사</button></div>
+    </dialog>
+
+    <dialog class="voice-memo-dialog" id="voice-memo-dialog" aria-labelledby="voice-memo-title">
+      <div class="dialog-head">
+        <div><p class="eyebrow">VOICE MEMOS</p><h2 id="voice-memo-title" tabindex="-1">음성 메모에서 선택</h2></div>
+        <button class="dialog-close" id="close-voice-memo" type="button" aria-label="음성 메모 선택 닫기">×</button>
+      </div>
+      <div class="voice-memo-toolbar">
+        <input id="voice-memo-search" type="search" placeholder="녹음 검색" aria-label="음성 메모 검색" />
+        <button class="ghost-button" id="refresh-voice-memos" type="button" aria-label="음성 메모 새로고침">새로고침</button>
+      </div>
+      <p class="voice-memo-status" id="voice-memo-status" role="status" aria-live="polite"></p>
+      <div class="voice-memo-access hidden" id="voice-memo-access">
+        <div><strong>음성 메모 접근 권한이 필요합니다.</strong><p>아래 버튼을 누르면 설정과 안내 창이 열립니다. 안내 창의 cosMOSS 아이콘을 설정 목록으로 드래그하고 스위치를 켜세요.</p><p>설정 후에도 접근이 안 되면 앱을 완전히 종료하고 다시 실행하세요.</p></div>
+        <div class="voice-memo-access-actions"><button class="ghost-button" id="voice-memo-privacy" type="button">접근 권한 설정하기 ↗</button></div>
+      </div>
+      <div class="voice-memo-list" id="voice-memo-list" role="group" aria-label="음성 메모 녹음 목록"></div>
+      <div class="voice-memo-footer">
+        <button class="ghost-button" id="open-voice-memos" type="button">음성 메모 열기 ↗</button>
+        <button class="primary-action" id="import-voice-memo" type="button" disabled><span class="action-label">선택한 녹음 가져오기</span><span aria-hidden="true">→</span></button>
+      </div>
+    </dialog>
+
+    <dialog class="device-dialog connect-device-dialog" id="device-dialog" aria-labelledby="device-dialog-title">
+      <div class="dialog-head">
+        <div class="connection-title"><span class="connection-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M14 6h4v4M10 18H6v-4M18 6l-6 6M6 18l6-6"/></svg></span><div><p class="eyebrow">DEVICES · SSH</p><h2 id="device-dialog-title">새로운 장치 연결</h2></div></div>
+        <button class="dialog-close" id="close-device-dialog" type="button" aria-label="장치 연결 닫기">×</button>
+      </div>
+      <div class="connection-layout">
+      <section class="discovered-devices" id="discovered-devices" aria-labelledby="discovered-title">
+        <div class="connection-list-heading"><h3 id="discovered-title">연결할 수 있는 장치</h3><code>~/.ssh/config</code></div>
+        <div id="ssh-host-candidates"></div>
+        <p class="connection-empty" id="ssh-host-empty" role="status">SSH 설정을 불러오는 중…</p>
+      </section>
+      <section class="ssh-device-section">
+        <label class="field"><span>SSH 설정에 등록된 기기</span>
+          <select id="ssh-host"><option value="">불러오는 중…</option></select>
+        </label>
+        <p class="field-help" id="ssh-host-help"></p>
+        <form id="add-device-form">
+          <label class="field"><span>장치 이름</span><input id="device-name" name="name" maxlength="80" required placeholder="예: 연구실 3090" /></label>
+          <details class="device-advanced">
+            <summary>
+              <span class="advanced-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></span>
+              <span>고급 연결 설정</span>
+              <svg class="advanced-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </summary>
+            <div class="advanced-fields">
+              <label class="field"><span>연결 포트</span><input id="device-port" name="remote_port" type="number" min="1024" max="65535" value="18400" required /></label>
+              <label class="field hidden" id="device-model-field"><span>이미 실행한 전사 모델 ID</span><input id="device-model" name="model" value="OpenMOSS-Team/MOSS-Transcribe-Diarize" maxlength="200" disabled /></label>
+              <label class="field"><span>처리 방식</span><select id="device-backend" name="backend"><option value="cuda">NVIDIA GPU · 연결 후 모델 선택</option><option value="remote">직접 실행한 호환 모델</option><option value="mlx">다른 Mac의 MLX 모델</option></select></label>
+              <label class="field hidden" id="device-cache-field"><span>모델 캐시 경로 <small>선택</small></span><input id="device-cache" name="model_cache" maxlength="500" placeholder="연결한 기기의 Hugging Face 설정" disabled /></label>
+            </div>
+          </details>
+          <p class="field-help" id="worker-setup-help">장치만 연결합니다. 연결 후 왼쪽에서 전사 모델을 선택하고 다운로드하세요.</p>
+          <button class="primary-action" id="add-device" type="submit" disabled>장치 추가</button>
+        </form>
+      </section>
+      </div>
+    </dialog>
+
+    <dialog class="device-dialog environment-dialog" id="environment-dialog" aria-labelledby="environment-title">
+      <div class="dialog-head"><div><p class="eyebrow" id="environment-device-name"></p><h2 id="environment-title">실행 환경</h2></div><button class="dialog-close" id="close-environment" type="button" aria-label="실행 환경 닫기">×</button></div>
+      <div id="environment-components"></div>
+      <p class="environment-status hidden" id="environment-status" role="status" aria-live="polite"></p>
+      <div class="environment-actions"><button class="ghost-button" id="check-environment" type="button">상태 확인</button><button class="primary-action" id="install-environment" type="button">실행 환경 설치</button></div>
+    </dialog>
+
+    <dialog class="device-dialog local-model-dialog" id="local-model-dialog" aria-labelledby="local-model-title">
+      <form id="local-model-form">
+        <div class="dialog-head">
+          <div><p class="eyebrow" id="model-device-name">이 Mac에서 시작하기</p><h2 id="local-model-title">모델과 처리 설정</h2></div>
+          <button class="dialog-close" id="close-local-model" type="button" aria-label="모델 준비 창 닫기">×</button>
+        </div>
+        <label class="field model-choice-field"><span>전사 모델</span><select id="model-choice" aria-describedby="model-choice-help"></select><small class="field-help" id="model-choice-help"></small></label>
+        <div class="model-recommendation" id="model-recommendation"></div>
+        <div class="model-profiles" id="model-profiles"></div>
+        <p class="field-help">이미 받은 모델은 재사용하고, 없으면 다운로드합니다.</p>
+        <div id="model-cache-info" class="model-location"><span>저장 위치</span><code id="model-cache-path"></code></div>
+        <div class="model-preparation hidden" id="model-preparation" role="status" aria-live="polite"><i aria-hidden="true"></i><div><strong id="model-preparation-title"></strong><p id="model-preparation-detail"></p><div id="model-download-progress"></div></div></div>
+        <section class="model-knobs" id="model-knobs" aria-label="처리 설정">
+          <div id="model-options">
+            <div class="knob-grid">
+              <div class="chunk-default-setting"><label class="field"><span>기본 청크 상한 <small>분</small></span><input data-knob="chunk_minutes" type="number" min="1" max="90" value="30"><small class="field-help">처음에는 VRAM에 따라 30·60·90분을 권장합니다. 다음 노트의 기본 청크 분할 개수를 계산하는 기준입니다.</small></label><button class="ghost-button" id="save-chunk-default" type="button">분할 기준 저장</button><small id="chunk-default-status" role="status"></small></div>
+              <label class="field"><span>화자 연결 구간 <small>초</small></span><input data-knob="bridge_seconds" type="number" min="0" max="120" value="30"><small class="field-help">청크 경계를 다시 읽는 길이입니다. 0이면 추가 처리를 생략합니다.</small></label>
+              <label class="field"><span>최대 출력 토큰</span><input data-knob="max_tokens" type="number" min="512" max="32768" step="512" value="32768"><small class="field-help">너무 작으면 긴 전사가 중간에 끊길 수 있습니다.</small></label>
+              <label class="field mlx-knob"><span>KV 캐시</span><select data-knob="kv_bits"><option value="8">8bit · 메모리 절약</option><option value="0">원본 정밀도</option></select><small class="field-help">모델 가중치와 별도로 적용합니다.</small></label>
+              <label class="field mlx-knob"><span>Prefill 묶음 크기</span><select data-knob="prefill_step_size"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select><small class="field-help">작을수록 순간 메모리를 줄입니다.</small></label>
+              <label class="field cuda-knob"><span>가중치 정밀도</span><select data-knob="precision"><option value="auto">자동 · BF16 / FP16</option><option value="bf16">BF16</option><option value="fp16">FP16</option></select><small class="field-help">원본 모델의 계산 정밀도입니다.</small></label>
+              <label class="field cuda-knob"><span>Attention 방식</span><select data-knob="attention"><option value="sdpa">SDPA · 기본</option><option value="eager">Eager · 호환성 우선</option></select><small class="field-help">Eager는 메모리 사용량이 크게 늘 수 있습니다.</small></label>
+              <label class="field cuda-knob"><span>KV 캐시 사용</span><select data-knob="use_cache"><option value="true">사용 · 속도 우선</option><option value="false">해제 · 느리게 처리</option></select><small class="field-help">해제하면 이전 토큰을 다시 계산합니다.</small></label>
+            </div>
+          </div>
+        </section>
+        <button class="primary-action" id="prepare-local-model" type="submit">모델 준비</button>
+      </form>
+    </dialog>
+
+    <dialog class="confirmation-dialog" id="cancel-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title" aria-describedby="cancel-dialog-description">
+      <button class="dialog-close" id="close-cancel-dialog" type="button" aria-label="취소 확인창 닫기">×</button>
+      <div class="confirmation-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" /><circle cx="12" cy="12" r="9" /></svg>
+      </div>
+      <h2 id="cancel-dialog-title">정말 취소하시겠습니까?</h2>
+      <p id="cancel-dialog-description">진행 중인 전사 작업을 중단하고 임시 녹음 사본을 삭제합니다.<br />다시 전사하려면 원본 녹음을 다시 선택해 주세요.</p>
+      <div class="confirmation-dialog-note"><span>노트</span><strong id="cancel-dialog-note-title"></strong></div>
+      <div class="confirmation-dialog-actions">
+        <button class="ghost-button" id="keep-transcribing" type="button" autofocus>계속 전사</button>
+        <button class="confirm-danger" id="confirm-cancel-transcription" type="button">전사 취소</button>
+      </div>
+    </dialog>
+
+    <dialog class="confirmation-dialog" id="delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+      <button class="dialog-close" id="close-delete-dialog" type="button" aria-label="삭제 확인창 닫기">×</button>
+      <div class="confirmation-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </div>
+      <h2 id="delete-dialog-title">최근 삭제로 옮길까요?</h2>
+      <p id="delete-dialog-description">노트를 최근 삭제로 이동합니다.<br />7일 동안 복구할 수 있습니다.</p>
+      <div class="confirmation-dialog-note"><span>노트</span><strong id="delete-dialog-note-title"></strong></div>
+      <div class="confirmation-dialog-actions">
+        <button class="ghost-button" id="keep-note" type="button" autofocus>돌아가기</button>
+        <button class="confirm-danger" id="confirm-delete-note" type="button">삭제하기</button>
+      </div>
+    </dialog>
+
+    <div class="note-context-menu hidden" id="note-context-menu" role="menu" aria-label="노트 파일 관리">
+      <div class="note-context-title" id="note-context-title" aria-hidden="true"></div>
+      <button type="button" role="menuitem" data-convert-format="txt"><span class="context-format">TXT</span><span>TXT로 변환</span></button>
+      <button type="button" role="menuitem" data-convert-format="srt"><span class="context-format">SRT</span><span>SRT로 변환</span></button>
+      <button type="button" role="menuitem" data-convert-format="vtt"><span class="context-format">VTT</span><span>VTT로 변환</span></button>
+      <div class="note-context-separator" role="separator"></div>
+      <button class="danger" id="trash-note-file" type="button" role="menuitem" title="최근 삭제로 이동 · 노트 기록을 7일 동안 복구할 수 있습니다."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg><span>휴지통으로 이동</span></button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/selects.js?v=mac-nemotron-20261024" defer></script>
+    <script src="/app.js?v=developer-info-in-settings" defer></script>
+    <script src="/speech.js?v=model-sizes-20261025" defer></script>
+  </body>
+</html>

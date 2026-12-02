@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "build": 1302005,
+  "repository": "UbiClaw/cosmoss",
+  "app_name": "cosMOSS",
+  "public_key_file": "macos/UpdatePublicKey.txt",
+  "key_service": "io.github.hoonably.cosmoss.sparkle-update-key",
+  "key_directory": "cosMOSS Development",
+  "key_env": "SPARKLE_PRIVATE_KEY_FILE",
+  "update_archive": "cosMOSS-v{version}.dmg",
+  "installer": "cosMOSS-v{version}.dmg",
+  "bundle_identifier": "io.github.hoonably.cosmoss",
+  "source_repository": "UbiClaw/cosmoss",
+  "site_directory": "docs",
+  "public_mirror_site": "https://ubiclaw.pages.dev/app/cosmoss",
+  "feed_url": "https://ubiclaw.pages.dev/app/cosmoss/updates/appcast.xml",
+  "download_url_prefix": "https://github.com/UbiClaw/cosmoss/releases/download/v{version}/",
+  "release_notes_url": "https://github.com/UbiClaw/cosmoss/releases/tag/v{version}",
+  "installer_url": "https://ubiclaw.pages.dev/app/cosmoss/downloads/cosMOSS.dmg"
+}

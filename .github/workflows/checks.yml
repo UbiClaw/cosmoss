@@ -1,0 +1,28 @@
+name: App checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare uv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/app-check-tools"
+          "$RUNNER_TEMP/app-check-tools/bin/pip" install uv==0.9.25
+          echo "$RUNNER_TEMP/app-check-tools/bin" >> "$GITHUB_PATH"
+      - name: Test cosMOSS
+        run: |
+          uv run --locked --python 3.12 python -m unittest discover -s tests
+          node --check static/app.js
+          swift package --package-path macos dump-package >/dev/null
